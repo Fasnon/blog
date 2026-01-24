@@ -1,0 +1,12 @@
+// tsconfig.json
+{
+  "compilerOptions": {
+    "baseUrl": "./", // Needed to resolve paths relative to the base
+    "lib": ["ES2020", "DOM"],
+    "paths": {
+      "@/*": ["./src/*"] // Maps @/* to the src directory
+    },
+    // ... other options
+  },
+  "include": ["src"],
+}

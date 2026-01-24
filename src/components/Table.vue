@@ -5,39 +5,45 @@
         <tr>
           <th class="px-6 py-3 text-left font-normal">title</th>
           <th class="px-6 py-3 text-left font-normal">cats</th>
-          <th class="px-6 py-3 text-left font-normal">tags</th>
+          <th class="px-6 py-3 text-left font-normal">ctf</th>
           <th class="px-6 py-3 text-center font-normal">date</th>
         </tr>
       </thead>
       <tbody class="divide-y-2 divide-gray-500 divide-dashed">
+
         <tr
-          v-for="(user, index) in users"
+          v-for="(writeup, index) in writeups"
           :key="index"
           class="hover:bg-black hover:text-red-900 transition-all duration-[200ms]"
+          @click="$router.push(`/writeups/${slugify(writeup.title)}`)"
         >
-          <td class="px-6 py-3 font-medium">{{ user.name }}</td>
-          <td class="px-6 py-3">{{ user.email }}</td>
-          <td class="px-6 py-3">{{ user.role }}</td>
-          <td class="px-6 py-3 text-center">
-            <span
-              :class="[
-                'px-3 py-1 rounded-full text-xs font-semibold',
-                user.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800',
-              ]"
-            >
-              {{ user.active ? 'Active' : 'Inactive' }}
-            </span>
-          </td>
+        
+          <td class="px-6 py-3 font-medium">{{ writeup.title }}</td>
+          
+          <td class="px-6 py-3">
+          <div class="flex gap-2">
+            <Icon
+              v-for="cat in writeup.cats"
+              :key="cat"
+              :name="cat"
+            />
+          </div>
+        </td>
+
+
+
+          <td class="px-6 py-3">{{ writeup.ctf }}</td>
+          <td class="px-6 py-3">{{ writeup.datePosted }}</td>
         </tr>
       </tbody>
     </table>
   </div>
 </template>
 
-<script setup>
-const users = [
-  { name: 'Alice Tan', email: 'alice@example.com', role: 'Admin', active: true },
-  { name: 'Ben Wong', email: 'ben@example.com', role: 'Editor', active: false },
-  { name: 'Chloe Lim', email: 'chloe@example.com', role: 'Viewer', active: true },
-]
+<script setup lang="ts">
+import type { WriteUpInfo } from '@/types/writeup'
+import { writeups } from '@/data/writeups'
+import {slugify} from '@/utils'
+import Icon from '@/components/Icon.vue'
+
 </script>
