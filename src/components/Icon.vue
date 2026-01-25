@@ -1,7 +1,7 @@
 <template>
   <div
-    class="inline-flex items-center justify-center rounded-3xl border-[#9F425E] border-2"
-    :class="bg ?? 'bg-gray-800'"
+    class="inline-flex items-center justify-center rounded-3xl"
+    :class="[bg ?? 'bg-gray-800', border ?? 'border-[#9F425E] border-2']"
     :style="{
       width: sizePx(size),
       height: sizePx(size),
@@ -21,6 +21,7 @@ defineProps<{
   name: string
   size?: number
   bg?: string
+  border?: string
   color?: string
 }>()
 

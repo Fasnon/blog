@@ -18,7 +18,16 @@
           @click="$router.push(`/writeups/${slugify(writeup.title)}`)"
         >
         
-          <td class="px-6 py-3 font-medium">{{ writeup.title }}</td>
+          <td class="px-6 py-3 font-medium">{{ writeup.title }} 
+            <Icon
+              v-if="writeup.awards"
+              name="star"
+              bg="bg-none"
+              border="border-0"
+              :size=24
+              :title=writeup.awards
+            />
+          </td>
           
           <td class="px-6 py-3">
           <div class="flex gap-2">

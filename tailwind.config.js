@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 import plugin from 'tailwindcss/plugin'
+import typography from '@tailwindcss/typography'
 
 export default {
   content: [
@@ -51,5 +52,6 @@ export default {
         },
       })
     }),
+    typography,
   ],
 }

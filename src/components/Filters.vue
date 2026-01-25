@@ -5,8 +5,8 @@
       @click="cycleState"
     >
       chronological
-      <span v-if="state === 1">↓</span>
-      <span v-else-if="state === 2">↑</span>
+      <span v-if="state === 1" style="font-size: 1.5rem;">↓</span>
+      <span v-else-if="state === 2"  style="font-size: 1.5rem;">↑</span>
     </div>
 
     <div

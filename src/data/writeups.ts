@@ -1,30 +1,35 @@
 import type { WriteUpInfo } from '@/types/writeup'
 
+import shakerWriteup from '@/data/markdowns/GreyCTF-25-Quals-Shaker.md?raw'
+import winterWriteup from '@/data/markdowns/DiceQuals-24-Quals-winter.md?raw'
+
+
 export const writeups: WriteUpInfo[] = [
   {
-    ctf: 'HackTheBox',
-    title: 'Breaking RSA with reused primes',
-    description: 'Exploiting poor key generation',
+    ctf: 'Grey CTF 2025 Quals',
+    title: 'Shaker',
+    awards: "This writeup was one of 5 chosen for a 200 SGD prize",
+    description: 'You found a shaker. Can you get the flag out?',
     team: 'Solo',
     cats: ['crypto'],
-    numSolves: 42,
-    numPoints: 300,
+    numSolves: 87,
+    numPoints: 705,
     attachments: [],
-    sourceUrl: 'https://github.com/you/writeup',
-    datePosted: '2024-08-12',
-    lastUpdated: '2024-08-12',
+    sourceUrl: shakerWriteup,
+    datePosted: '2025-06-02',
+    lastUpdated: '2025-06-02',
   },
   {
-    ctf: 'HackTheBox',
-    title: 'Breaking RSA with reused primes',
-    description: 'Exploiting poor key generation',
+    ctf: 'DiceCTF 2024 Quals',
+    title: 'winter',
+    description: 'A simple implementation of the Winternitz signature scheme. nc mc.ax 31001' ,
     team: 'Solo',
-    cats: ['crypto', 'pwn'],
-    numSolves: 42,
-    numPoints: 300,
+    cats: ['crypto'],
+    numSolves: 169,
+    numPoints: 116,
     attachments: [],
-    sourceUrl: 'https://github.com/you/writeup',
-    datePosted: '2024-08-12',
-    lastUpdated: '2024-08-12',
+    sourceUrl: winterWriteup,
+    datePosted: '2024-02-06',
+    lastUpdated: '2024-02-07',
   },
 ]

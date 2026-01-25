@@ -8,15 +8,11 @@ import WriteupPage from '@/pages/WriteupPage.vue'
 const routes = [
   { path: '/', name: 'Landing', component: LandingPage },
   { path: '/about', name: 'About', component: AboutPage },
-  {
-    path: '/writeups/:slug',
-    name: 'Writeup',
-    component: () => WriteupPage,
-  }
+  { path: '/writeups/:slug', name: 'Writeup', component: () => import('@/pages/WriteupPage.vue') },
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory('/blog'),
   routes,
 })
 
