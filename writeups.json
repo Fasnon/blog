@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "writeups": [
+    {
+      "slug": "shaker",
+      "href": "/blog/writeups/shaker",
+      "title": "Shaker",
+      "excerpt": "You found a shaker. Can you get the flag out?",
+      "ctf": "Grey CTF 2025 Quals",
+      "cats": [
+        "crypto"
+      ],
+      "datePosted": "2025-06-02",
+      "favourite": false
+    },
+    {
+      "slug": "winter",
+      "href": "/blog/writeups/winter",
+      "title": "winter",
+      "excerpt": "A Winternitz signature scheme.",
+      "ctf": "DiceCTF 2024 Quals",
+      "cats": [
+        "crypto"
+      ],
+      "datePosted": "2024-02-06",
+      "favourite": true
+    }
+  ]
+}
