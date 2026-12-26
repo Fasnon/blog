@@ -6,7 +6,9 @@ export type WriteUpInfo = {
   ctf: string
   title: string
   description: string
+  excerpt?: string
   awards?: string
+  favourite?: boolean
   team: Team
   cats: ChalCat[]
   numSolves: number

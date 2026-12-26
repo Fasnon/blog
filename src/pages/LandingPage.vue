@@ -4,10 +4,10 @@
     <p>here you can find some of my writeups</p>
     <div class="flex flex-row min-w-full pt-8">
       <div class="flex-[1] mr-24">
-        <filters />
+        <Filters @chronological-change="chronologicalState = $event" />
       </div>
       <div class="flex-[5]">
-        <Table />
+        <Table :writeups="displayedWriteups" />
       </div>
     </div>
     <router-link to="/about" class="text-accent underline mt-6"> Go to About → </router-link>
@@ -15,6 +15,19 @@
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
 import Table from '@/components/Table.vue'
 import Filters from '../components/Filters.vue'
+import { writeups } from '@/data/writeups'
+
+const chronologicalState = ref(0)
+const displayedWriteups = computed(() => {
+  if (chronologicalState.value === 0) return writeups
+
+  return [...writeups].sort((a, b) =>
+    chronologicalState.value === 1
+      ? b.datePosted.localeCompare(a.datePosted)
+      : a.datePosted.localeCompare(b.datePosted),
+  )
+})
 </script>

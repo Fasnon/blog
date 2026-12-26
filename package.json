@@ -3,14 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/generate-writeups-feed.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/generate-writeups-feed.mjs",
     "build": "vite build",
+    "postbuild": "node scripts/generate-writeup-routes.mjs",
     "preview": "vite preview",
+    "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
     "core-js": "^3.8.3",
+    "highlight.js": "^11.11.1",
     "markdown-it": "^14.1.0",
     "react-markdown": "^10.1.0",
     "vue": "^3.2.13",

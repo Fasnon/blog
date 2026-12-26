@@ -12,8 +12,8 @@
       <tbody class="divide-y-2 divide-gray-500 divide-dashed">
 
         <tr
-          v-for="(writeup, index) in writeups"
-          :key="index"
+          v-for="writeup in writeups"
+          :key="`${writeup.ctf}:${writeup.title}`"
           class="hover:bg-black hover:text-red-900 transition-all duration-[200ms]"
           @click="$router.push(`/writeups/${slugify(writeup.title)}`)"
         >
@@ -51,8 +51,8 @@
 
 <script setup lang="ts">
 import type { WriteUpInfo } from '@/types/writeup'
-import { writeups } from '@/data/writeups'
 import {slugify} from '@/utils'
 import Icon from '@/components/Icon.vue'
 
+defineProps<{ writeups: WriteUpInfo[] }>()
 </script>
