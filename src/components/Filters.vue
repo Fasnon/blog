@@ -166,14 +166,14 @@ function clearCompetition() {
     >
       <div class="filter-heading-row">
         <button type="button" class="filter-heading" :aria-expanded="openSection === 'authorship'" @click="selectSection('authorship')">
-          authorship
+          team membership
         </button>
-        <button v-if="filters.team && openSection === 'authorship'" type="button" class="clear-button" aria-label="Clear authorship filter" @click="clearTeam">×</button>
+        <button v-if="filters.team && openSection === 'authorship'" type="button" class="clear-button" aria-label="Clear team membership filter" @click="clearTeam">×</button>
       </div>
       <div class="filter-body" :aria-hidden="openSection !== 'authorship'">
         <div class="filter-body-inner">
           <div class="select-wrap">
-            <select aria-label="Filter by authorship" :value="filters.team ?? ''" @change="changeTeam">
+            <select aria-label="Filter by team membership" :value="filters.team ?? ''" @change="changeTeam">
               <option value="">all teams</option>
               <option v-for="team in teams" :key="team" :value="team">{{ teamLabel(team) }}</option>
             </select>
