@@ -23,12 +23,28 @@ function cycleChronological() {
   emitChange()
 }
 
-function toggleSection(section) {
-  openSection.value = openSection.value === section ? null : section
+function showSection(section) {
+  if (!window.matchMedia('(hover: hover)').matches) return
+  openSection.value = section
 }
 
-function closeCategoryOnBlur(event) {
-  if (!event.currentTarget.contains(event.relatedTarget) && openSection.value === 'categorical') {
+function selectSection(section) {
+  openSection.value = window.matchMedia('(hover: hover)').matches
+    ? section
+    : openSection.value === section ? null : section
+}
+
+function leaveSection(section, event) {
+  if (!window.matchMedia('(hover: hover)').matches) return
+  if (
+    event.currentTarget.contains(document.activeElement) &&
+    document.activeElement instanceof HTMLSelectElement
+  ) return
+  if (openSection.value === section) openSection.value = null
+}
+
+function closeSectionOnBlur(section, event) {
+  if (!event.currentTarget.contains(event.relatedTarget) && openSection.value === section) {
     openSection.value = null
   }
 }
@@ -88,79 +104,107 @@ function clearCompetition() {
     <section
       class="filter-section"
       :class="{ 'is-open': openSection === 'categorical' }"
-      @mouseenter="openSection = 'categorical'"
-      @mouseleave="openSection = null"
-      @focusin="openSection = 'categorical'"
-      @focusout="closeCategoryOnBlur"
+      @mouseenter="showSection('categorical')"
+      @mouseleave="leaveSection('categorical', $event)"
+      @focusin="showSection('categorical')"
+      @focusout="closeSectionOnBlur('categorical', $event)"
     >
       <div class="filter-heading-row">
-        <button type="button" class="filter-heading" :aria-expanded="openSection === 'categorical'" @click="openSection = 'categorical'">
+        <button type="button" class="filter-heading" :aria-expanded="openSection === 'categorical'" @click="selectSection('categorical')">
           categorical
         </button>
         <button v-if="filters.cats.length && openSection === 'categorical'" type="button" class="clear-button" aria-label="Clear category filter" @click="clearCategories">×</button>
       </div>
-      <div v-if="openSection === 'categorical'" class="category-options">
-        <button
-          v-for="category in categories"
-          :key="category"
-          type="button"
-          class="category-chip"
-          :class="{ 'is-selected': filters.cats.includes(category) }"
-          :aria-pressed="filters.cats.includes(category)"
-          @click="toggleCategory(category)"
-        >
-          <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
-          {{ category }}
-        </button>
+      <div class="filter-body" :aria-hidden="openSection !== 'categorical'">
+        <div class="filter-body-inner">
+          <div class="category-options">
+            <button
+              v-for="category in categories"
+              :key="category"
+              type="button"
+              class="category-chip"
+              :class="{ 'is-selected': filters.cats.includes(category) }"
+              :aria-pressed="filters.cats.includes(category)"
+              @click="toggleCategory(category)"
+            >
+              <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
+              {{ category }}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="filter-section" :class="{ 'is-open': openSection === 'authorship' }">
+    <section
+      class="filter-section"
+      :class="{ 'is-open': openSection === 'authorship' }"
+      @mouseenter="showSection('authorship')"
+      @mouseleave="leaveSection('authorship', $event)"
+      @focusin="showSection('authorship')"
+      @focusout="closeSectionOnBlur('authorship', $event)"
+    >
       <div class="filter-heading-row">
-        <button type="button" class="filter-heading" :aria-expanded="openSection === 'authorship'" @click="toggleSection('authorship')">
+        <button type="button" class="filter-heading" :aria-expanded="openSection === 'authorship'" @click="selectSection('authorship')">
           authorship
         </button>
         <button v-if="filters.team && openSection === 'authorship'" type="button" class="clear-button" aria-label="Clear authorship filter" @click="clearTeam">×</button>
       </div>
-      <div v-if="openSection === 'authorship'" class="select-wrap">
-        <select aria-label="Filter by authorship" :value="filters.team ?? ''" @change="changeTeam">
-          <option value="">all teams</option>
-          <option v-for="team in teams" :key="team" :value="team">{{ teamLabel(team) }}</option>
-        </select>
-        <span aria-hidden="true">⌄</span>
+      <div class="filter-body" :aria-hidden="openSection !== 'authorship'">
+        <div class="filter-body-inner">
+          <div class="select-wrap">
+            <select aria-label="Filter by authorship" :value="filters.team ?? ''" @change="changeTeam">
+              <option value="">all teams</option>
+              <option v-for="team in teams" :key="team" :value="team">{{ teamLabel(team) }}</option>
+            </select>
+            <span aria-hidden="true">⌄</span>
+          </div>
+        </div>
       </div>
-      <p v-else-if="filters.team" class="filter-summary">- {{ teamLabel(filters.team) }}</p>
+      <p v-if="filters.team && openSection !== 'authorship'" class="filter-summary">- {{ teamLabel(filters.team) }}</p>
     </section>
 
-    <section class="filter-section" :class="{ 'is-open': openSection === 'competition' }">
+    <section
+      class="filter-section"
+      :class="{ 'is-open': openSection === 'competition' }"
+      @mouseenter="showSection('competition')"
+      @mouseleave="leaveSection('competition', $event)"
+      @focusin="showSection('competition')"
+      @focusout="closeSectionOnBlur('competition', $event)"
+    >
       <div class="filter-heading-row">
-        <button type="button" class="filter-heading" :aria-expanded="openSection === 'competition'" @click="toggleSection('competition')">
+        <button type="button" class="filter-heading" :aria-expanded="openSection === 'competition'" @click="selectSection('competition')">
           competition
         </button>
         <button v-if="filters.ctf && openSection === 'competition'" type="button" class="clear-button" aria-label="Clear competition filter" @click="clearCompetition">×</button>
       </div>
-      <div v-if="openSection === 'competition'" class="select-wrap">
-        <select aria-label="Filter by competition" :value="filters.ctf ?? ''" @change="changeCompetition">
-          <option value="">all competitions</option>
-          <option v-for="competition in competitions" :key="competition" :value="competition">{{ competition }}</option>
-        </select>
-        <span aria-hidden="true">⌄</span>
+      <div class="filter-body" :aria-hidden="openSection !== 'competition'">
+        <div class="filter-body-inner">
+          <div class="select-wrap">
+            <select aria-label="Filter by competition" :value="filters.ctf ?? ''" @change="changeCompetition">
+              <option value="">all competitions</option>
+              <option v-for="competition in competitions" :key="competition" :value="competition">{{ competition }}</option>
+            </select>
+            <span aria-hidden="true">⌄</span>
+          </div>
+        </div>
       </div>
-      <p v-else-if="filters.ctf" class="filter-summary">- {{ filters.ctf }}</p>
+      <p v-if="filters.ctf && openSection !== 'competition'" class="filter-summary">- {{ filters.ctf }}</p>
     </section>
   </aside>
 </template>
 
 <style scoped>
 .writeup-filters { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
-.filter-heading { color: #1e1e1e; font-weight: 600; text-align: left; }
-.filter-section { min-width: 0; padding: .65rem 1rem; border-radius: 2rem; }
-.filter-section.is-open { padding: 1.1rem 1rem 1.25rem; background: #1e1e1e; }
+.filter-heading { color: #1e1e1e; font-weight: 400; text-align: left; transition: color .2s ease; }
+.filter-section { min-width: 0; padding: .65rem 1rem; border-radius: 2rem; transition: background-color .2s ease, padding .28s ease; }
+.filter-section.is-open { padding: 1.1rem 1rem 1.25rem; background: #000; }
 .filter-heading-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .filter-heading { flex: 1; min-width: 0; font-size: 1rem; }
-.filter-section.is-open .filter-heading, .filter-section.is-open .clear-button { color: #b84f72; }
-.filter-heading:hover, .filter-heading:focus-visible, .clear-button:hover, .clear-button:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
-.clear-button { color: #9f425e; font-size: 2rem; line-height: 1; }
+.filter-section.is-open .filter-heading, .filter-section.is-open .clear-button { color: var(--color-red-900, #82181a); }
+.clear-button { color: #9f425e; font-size: 2rem; line-height: 1; transition: color .2s ease; }
+.filter-body { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-.35rem); visibility: hidden; pointer-events: none; transition: grid-template-rows .28s ease, opacity .2s ease, transform .28s ease, visibility 0s linear .28s; }
+.filter-body-inner { min-height: 0; overflow: hidden; }
+.filter-section.is-open .filter-body { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; transition: grid-template-rows .28s ease, opacity .2s ease, transform .28s ease, visibility 0s; }
 .category-options { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
 .category-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.1rem; padding: .3rem .6rem; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font-size: .86rem; font-weight: 600; }
 .category-chip.is-selected { background: #a84668; }
@@ -171,4 +215,7 @@ function clearCompetition() {
 .select-wrap select { width: 100%; min-width: 0; appearance: none; padding: .5rem 2rem .5rem .9rem; border: 0; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font: inherit; font-size: .88rem; cursor: pointer; }
 .select-wrap span { position: absolute; right: .8rem; top: 50%; transform: translateY(-58%); pointer-events: none; color: #1e1e1e; font-size: 1.4rem; }
 .filter-heading:focus-visible, .clear-button:focus-visible, .category-chip:focus-visible, .select-wrap select:focus-visible { outline: 2px solid #9f425e; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .filter-heading, .filter-section, .clear-button, .filter-body { transition: none; }
+}
 </style>
