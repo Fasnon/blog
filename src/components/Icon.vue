@@ -8,7 +8,7 @@
     }"
   >
     <img
-      :src="`/icons/${name}.svg`"
+      :src="`${baseUrl}icons/${name}.svg`"
       alt=""
       class="w-4 h-4"
       :class="color ?? 'text-white'"
@@ -17,6 +17,8 @@
 </template>
 
 <script setup lang="ts">
+const baseUrl = import.meta.env.BASE_URL
+
 defineProps<{
   name: string
   size?: number

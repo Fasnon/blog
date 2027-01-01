@@ -5,7 +5,7 @@ import path from 'node:path'
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
-  base: process.env.NODE_ENV === 'production' ? '/blog/' : '/',
+  base: '/blog/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

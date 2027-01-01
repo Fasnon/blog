@@ -108,16 +108,16 @@ But before all that, let's review the functions present:
 
 We first recognise that it is easier to deal with the problem by treating it in terms of individual bytes.
 
-![Frame 8](https://github.com/user-attachments/assets/ef816864-f9ef-43a9-84bc-48f8eadce018)
+![Frame 8](/blog/images/writeups/shaker/frame-8.png)
 
 
 Following this, we are prompted with two choices on how to proceed with the Menu, what exactly does each do?
 
 ### 1. Shake the shaker
-![Frame 9](https://github.com/user-attachments/assets/94afdde4-f3dd-4ac6-81a1-feef93d4d0c1)
+![Frame 9](/blog/images/writeups/shaker/frame-9.png)
 
 ### 2. See inside
-![Frame 10](https://github.com/user-attachments/assets/e6c6c4ef-14a1-48fa-a92e-6da6161ba7b5)
+![Frame 10](/blog/images/writeups/shaker/frame-10.png)
 
 ## Key Observations
 What stood out to me was choice 2,  `See inside` itself. In fact, in my solution, I didn't even utilise choice `1`.
@@ -145,12 +145,12 @@ Let's put everything together.
 
 We can thus formulate a solve of 2 steps:
 1. Build up the set of potential characters
-![Frame 11](https://github.com/user-attachments/assets/7764342f-91ed-49d5-bc9b-162cbec0efcd)
+![Frame 11](/blog/images/writeups/shaker/frame-11.png)
 
 Note that in actuality we would not know the indices of each output, but we do know they must be part of the flag.
 
 2. Run through the candidates for each value of x, xor with each output, and discard if the result is not part of the set created.
-![Frame 12](https://github.com/user-attachments/assets/7cd6e67f-02e3-4993-b9da-779fda52cd3e)
+![Frame 12](/blog/images/writeups/shaker/frame-12.png)
 
 
 ## Solve
