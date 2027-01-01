@@ -14,6 +14,10 @@ function teamLabel(team) {
   return team === 'TOP PROGRAMMER 2005 DATABASE MAESTRO' ? 'TP2DM' : team
 }
 
+function competitionLabel(competition) {
+  return competition.replace(/\b20(\d{2})\b/g, '$1').replace(/\s+Quals$/, '')
+}
+
 function emitChange() {
   emit('change', { ...filters, cats: [...filters.cats] })
 }
@@ -180,15 +184,15 @@ function clearCompetition() {
       <div class="filter-body" :aria-hidden="openSection !== 'competition'">
         <div class="filter-body-inner">
           <div class="select-wrap">
-            <select aria-label="Filter by competition" :value="filters.ctf ?? ''" @change="changeCompetition">
+            <select aria-label="Filter by competition" :title="filters.ctf || 'Select competition'" :value="filters.ctf ?? ''" @change="changeCompetition">
               <option value="">all competitions</option>
-              <option v-for="competition in competitions" :key="competition" :value="competition">{{ competition }}</option>
+              <option v-for="competition in competitions" :key="competition" :value="competition" :aria-label="competition">{{ competitionLabel(competition) }}</option>
             </select>
             <span aria-hidden="true">⌄</span>
           </div>
         </div>
       </div>
-      <p v-if="filters.ctf && openSection !== 'competition'" class="filter-summary">- {{ filters.ctf }}</p>
+      <p v-if="filters.ctf && openSection !== 'competition'" class="filter-summary" :title="filters.ctf">- {{ competitionLabel(filters.ctf) }}</p>
     </section>
   </aside>
 </template>
@@ -210,9 +214,9 @@ function clearCompetition() {
 .category-chip.is-selected { background: #a84668; }
 .category-chip:hover, .category-chip:focus-visible { box-shadow: 0 0 0 2px #f3d4d5; }
 .category-chip img { width: 1.1rem; height: 1.1rem; object-fit: contain; filter: brightness(0); }
-.filter-summary { margin: .4rem 0 0 1rem; overflow-wrap: anywhere; font-size: .9rem; }
+.filter-summary { margin: .4rem 0 0 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 .select-wrap { position: relative; margin-top: .9rem; }
-.select-wrap select { width: 100%; min-width: 0; appearance: none; padding: .5rem 2rem .5rem .9rem; border: 0; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font: inherit; font-size: .88rem; cursor: pointer; }
+.select-wrap select { width: 100%; min-width: 0; appearance: none; padding: .5rem 2rem .5rem .9rem; border: 0; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font: inherit; font-size: .88rem; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .select-wrap span { position: absolute; right: .8rem; top: 50%; transform: translateY(-58%); pointer-events: none; color: #1e1e1e; font-size: 1.4rem; }
 .filter-heading:focus-visible, .clear-button:focus-visible, .category-chip:focus-visible, .select-wrap select:focus-visible { outline: 2px solid #9f425e; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
