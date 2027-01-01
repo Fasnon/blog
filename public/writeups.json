@@ -24,6 +24,30 @@
       ],
       "datePosted": "2024-02-06",
       "favourite": true
+    },
+    {
+      "slug": "groups",
+      "href": "/blog/writeups/groups",
+      "title": "Groups",
+      "excerpt": "My friend told me that cryptography is unbreakable if moduli are Carmichael numbers instead of primes. I decided to use this CTF to test out this theory.",
+      "ctf": "UIUCTF 2024",
+      "cats": [
+        "crypto"
+      ],
+      "datePosted": "2024-07-08",
+      "favourite": false
+    },
+    {
+      "slug": "aes-but-twice",
+      "href": "/blog/writeups/aes-but-twice",
+      "title": "aes-but-twice",
+      "excerpt": "AES-CTR is pretty secure! So is CBC. Plus those cosmic rays are really messing up my ciphertexts. What if i encrypt with both?",
+      "ctf": "vsCTF 2024",
+      "cats": [
+        "crypto"
+      ],
+      "datePosted": "2024-07-29",
+      "favourite": false
     }
   ]
 }

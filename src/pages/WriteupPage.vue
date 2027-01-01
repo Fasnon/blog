@@ -3,16 +3,18 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { writeups } from '@/data/writeups'
 import MarkdownIt from 'markdown-it'
+import { katex } from '@mdit/plugin-katex'
 import hljs from 'highlight.js'
 import { slugify } from '@/utils'
 import 'highlight.js/styles/a11y-dark.css'
+import 'katex/dist/katex.min.css'
 
 const route = useRoute()
 const md = new MarkdownIt({
   html: true,
   linkify: true,
   typographer: true,
-})
+}).use(katex)
 
 function renderCode(source: string, language = '') {
   const highlighted = language && hljs.getLanguage(language)
@@ -314,6 +316,11 @@ async function onMarkdownClick(event: MouseEvent) {
   border-radius: .5rem;
 }
 .writeup-markdown img { max-width: min(100%, 48rem); }
+.writeup-markdown .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
 .writeup-markdown details {
   border: 1px dashed #72585c;
   border-radius: .5rem;

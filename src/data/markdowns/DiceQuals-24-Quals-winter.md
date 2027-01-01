@@ -18,20 +18,20 @@ https://www.geeksforgeeks.org/winternitz-one-time-signature-scheme/
 https://sphere10.com/articles/cryptography/pqc/wots
 
 Diagram of Key Generation:
-![Frame 3](https://github.com/Fasnon/CTF-Notes/assets/64513649/3332f6dc-698c-4aab-aafb-beef74fea2b7)
+![Frame 3](/blog/images/writeups/winter/frame-3.png)
 
 Diagram of Signature Generation:
-![Frame 1(1)](https://github.com/Fasnon/CTF-Notes/assets/64513649/8d7bd92b-0b1e-48e7-9aee-54520979a88d)
+![Frame 1(1)](/blog/images/writeups/winter/frame-1-1.png)
 
 Diagram of Signature Verification:
-![Frame 2](https://github.com/Fasnon/CTF-Notes/assets/64513649/8adb1887-ef64-4265-9c52-466d935b8863)
+![Frame 2](/blog/images/writeups/winter/frame-2.png)
 
 ### Notice that in server.py we are reusing the secret key.
 
 If we can find 2 hex digests where each of the 32 8-bit values are larger in one than the other, we can forge signatures!
 
 Here's a general idea on how this works:
-![Frame 4](https://github.com/Fasnon/CTF-Notes/assets/64513649/174734a1-e163-4b16-b4c4-9038099c302b)
+![Frame 4](/blog/images/writeups/winter/frame-4.png)
 
 We create a simple script to do this.
 
@@ -75,7 +75,7 @@ has3 = [115, 84, 81, 132, 178, 65, 96, 185, 54, 47, 171, 123, 134, 61, 87, 23, 1
 ```
 
 Great! Now we can use msg1 to get a signature, which we then hash the corresponding 8-bit value with the value in has3.
-<img width="911" alt="Screenshot 2024-02-05 101352" src="https://github.com/Fasnon/CTF-Notes/assets/64513649/6859921e-8e61-4340-b05a-48509549a7ba">
+<img width="911" alt="Screenshot 2024-02-05 101352" src="/blog/images/writeups/winter/screenshot-signature.png">
 
 ```
 import binascii
@@ -97,15 +97,15 @@ The length of the secret key, and public key will increase in order to accomodat
 
 The signature generation will be modified as follows:
 
-![Frame 5(1)](https://github.com/Fasnon/CTF-Notes/assets/64513649/122168a5-3779-4acb-b0df-271a87608aa8)
+![Frame 5(1)](/blog/images/writeups/winter/frame-5-1.png)
 
 Our attack fails since by ensuring that one of the hashes is 'strictly' greater than the other, the checksum of the first message will have to be smaller.
 
 Here's a visualisation on why:
-![Frame 6](https://github.com/Fasnon/CTF-Notes/assets/64513649/f51a52ca-745a-4330-a634-d652be929941)
+![Frame 6](/blog/images/writeups/winter/frame-6.png)
 
 However, it should be noted this is still possible to be cracked (i.e. forge more signatures) if we're allowed to generate 2 signatures from 2 known messages...
 
-<img width="911" alt="Screenshot 2024-02-05 101351" src="https://github.com/Fasnon/CTF-Notes/assets/64513649/1c448b4d-953e-4c20-80f6-f1f5cbd9743a">
+<img width="911" alt="Screenshot 2024-02-05 101351" src="/blog/images/writeups/winter/screenshot-flag.png">
 
 Boom, out comes the flag.
