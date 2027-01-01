@@ -313,6 +313,7 @@ async function onMarkdownClick(event: MouseEvent) {
   margin: .75rem auto;
   border-radius: .5rem;
 }
+.writeup-markdown img { max-width: min(100%, 48rem); }
 .writeup-markdown details {
   border: 1px dashed #72585c;
   border-radius: .5rem;
