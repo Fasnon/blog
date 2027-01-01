@@ -128,17 +128,28 @@ function clearCompetition() {
               type="button"
               class="category-chip"
               :class="{ 'is-selected': filters.cats.includes(category) }"
-              :aria-label="category"
               :aria-pressed="filters.cats.includes(category)"
-              :title="category"
               @click="toggleCategory(category)"
             >
               <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
+              {{ category }}
             </button>
           </div>
         </div>
       </div>
-      <p v-if="filters.cats.length && openSection !== 'categorical'" class="filter-summary" :title="filters.cats.join(', ')">- {{ filters.cats.join(', ') }}</p>
+      <div v-if="filters.cats.length && openSection !== 'categorical'" class="category-grid">
+        <span
+          v-for="category in categories"
+          :key="category"
+          class="category-grid-cell"
+          :class="{ 'is-selected': filters.cats.includes(category) }"
+          role="img"
+          :aria-label="`${category}${filters.cats.includes(category) ? ' selected' : ''}`"
+          :title="category"
+        >
+          <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
+        </span>
+      </div>
     </section>
 
     <section
@@ -211,18 +222,22 @@ function clearCompetition() {
 .filter-body { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-.35rem); visibility: hidden; pointer-events: none; transition: grid-template-rows .28s ease, opacity .2s ease, transform .28s ease, visibility 0s linear .28s; }
 .filter-body-inner { min-height: 0; overflow: hidden; }
 .filter-section.is-open .filter-body { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; transition: grid-template-rows .28s ease, opacity .2s ease, transform .28s ease, visibility 0s; }
-.category-options { display: grid; grid-template-columns: repeat(3, 2.6rem); gap: .25rem; margin-top: 1rem; }
-.category-chip { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: 2px solid #1e1e1e; border-radius: .55rem; background: #dab9ba; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
-.category-chip.is-selected { border-color: #b84f72; background: #1e1e1e; }
+.category-options { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.category-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.1rem; padding: .3rem .6rem; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font-size: .86rem; font-weight: 600; }
+.category-chip.is-selected { background: #a84668; }
 .category-chip:hover, .category-chip:focus-visible { box-shadow: 0 0 0 2px #f3d4d5; }
-.category-chip img { width: 1.5rem; height: 1.5rem; object-fit: contain; filter: brightness(0); }
-.category-chip.is-selected img { filter: none; }
+.category-chip img { width: 1.1rem; height: 1.1rem; object-fit: contain; filter: brightness(0); }
+.category-grid { display: grid; grid-template-columns: repeat(3, 2.6rem); gap: .25rem; margin-top: .4rem; }
+.category-grid-cell { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid #1e1e1e; border-radius: .55rem; background: #dab9ba; }
+.category-grid-cell.is-selected { background: #1e1e1e; }
+.category-grid-cell img { width: 1.5rem; height: 1.5rem; object-fit: contain; filter: brightness(0); }
+.category-grid-cell.is-selected img { filter: none; }
 .filter-summary { margin: .4rem 0 0 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 .select-wrap { position: relative; margin-top: .9rem; }
 .select-wrap select { width: 100%; min-width: 0; appearance: none; padding: .5rem 2rem .5rem .9rem; border: 0; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font: inherit; font-size: .88rem; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .select-wrap span { position: absolute; right: .8rem; top: 50%; transform: translateY(-58%); pointer-events: none; color: #1e1e1e; font-size: 1.4rem; }
 .filter-heading:focus-visible, .clear-button:focus-visible, .category-chip:focus-visible, .select-wrap select:focus-visible { outline: 2px solid #9f425e; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .filter-heading, .filter-section, .clear-button, .filter-body, .category-chip { transition: none; }
+  .filter-heading, .filter-section, .clear-button, .filter-body { transition: none; }
 }
 </style>
