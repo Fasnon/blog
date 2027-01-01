@@ -137,18 +137,22 @@ function clearCompetition() {
           </div>
         </div>
       </div>
-      <div v-if="filters.cats.length && openSection !== 'categorical'" class="category-grid">
-        <span
-          v-for="category in categories"
-          :key="category"
-          class="category-grid-cell"
-          :class="{ 'is-selected': filters.cats.includes(category) }"
-          role="img"
-          :aria-label="`${category}${filters.cats.includes(category) ? ' selected' : ''}`"
-          :title="category"
-        >
-          <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
-        </span>
+      <div v-if="filters.cats.length" class="category-summary" :aria-hidden="openSection === 'categorical'">
+        <div class="category-summary-inner">
+          <div class="category-grid">
+            <span
+              v-for="category in categories"
+              :key="category"
+              class="category-grid-cell"
+              :class="{ 'is-selected': filters.cats.includes(category) }"
+              role="img"
+              :aria-label="`${category}${filters.cats.includes(category) ? ' selected' : ''}`"
+              :title="category"
+            >
+              <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
+            </span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -227,6 +231,9 @@ function clearCompetition() {
 .category-chip.is-selected { background: #a84668; }
 .category-chip:hover, .category-chip:focus-visible { box-shadow: 0 0 0 2px #f3d4d5; }
 .category-chip img { width: 1.1rem; height: 1.1rem; object-fit: contain; filter: brightness(0); }
+.category-summary { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .28s ease, opacity .2s ease, visibility 0s; }
+.category-summary-inner { min-height: 0; overflow: hidden; }
+.filter-section.is-open .category-summary { grid-template-rows: 0fr; opacity: 0; visibility: hidden; pointer-events: none; transition: grid-template-rows .28s ease, opacity .2s ease, visibility 0s linear .28s; }
 .category-grid { display: grid; grid-template-columns: repeat(3, 2.6rem); gap: .25rem; margin-top: .4rem; }
 .category-grid-cell { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 2px solid #1e1e1e; border-radius: .55rem; background: #dab9ba; }
 .category-grid-cell.is-selected { background: #1e1e1e; }
@@ -238,6 +245,6 @@ function clearCompetition() {
 .select-wrap span { position: absolute; right: .8rem; top: 50%; transform: translateY(-58%); pointer-events: none; color: #1e1e1e; font-size: 1.4rem; }
 .filter-heading:focus-visible, .clear-button:focus-visible, .category-chip:focus-visible, .select-wrap select:focus-visible { outline: 2px solid #9f425e; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .filter-heading, .filter-section, .clear-button, .filter-body { transition: none; }
+  .filter-heading, .filter-section, .clear-button, .filter-body, .category-summary { transition: none; }
 }
 </style>
