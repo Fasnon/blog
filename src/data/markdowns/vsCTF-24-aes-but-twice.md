@@ -1,8 +1,10 @@
 # aes-but-twice
-### vsCTF 2024
-### Topic: Crypto, 65 Solves/ 470 Points
-### Idea/Concepts: Block Cyphers, Modes of Encryption
 
+### vsCTF 2024
+
+### Topic: Crypto, 65 Solves/ 470 Points
+
+### Idea/Concepts: Block Cyphers, Modes of Encryption
 
 Chall description:
 
@@ -59,6 +61,7 @@ while True:
 </details>
 
 ## Solve
+
 Here, we are given two strings of the flag encoded in AES, with the same key, one using the CTR, and one using the CBC mode of encryption. We are also given an oracle which allows us to encode another input with these two modes of encryption.
 
 ![AES counter mode diagram](/blog/images/writeups/aes-but-twice/ctr-mode.png)
@@ -66,8 +69,7 @@ Here, we are given two strings of the flag encoded in AES, with the same key, on
 
 Diagrams explaining how each mode of encryption works.
 
-Here, our solves involves reconstructing the <Nonce, Counter + n> string, xoring it with the IV, using the oracle to find the output of the <Nonce, Counter + n> encryption, xoring with the counter output in order to find the flag. Kindly refer to the diagram below, designed to aid understanding.
-
+Here, our solves involves reconstructing the <Nonce, Counter + n> string, xoring it with the IV, using the oracle to find the output of the <Nonce, Counter + n> encryption, xoring with the counter output in order to find the flag.
 
 ![Diagram of the AES-CTR and CBC oracle solve](/blog/images/writeups/aes-but-twice/solve-diagram.png)
 
@@ -81,9 +83,6 @@ nonce = str(conn.recvline().strip())[2:-1]
 nonce_ctr = bytes.fromhex(base + "00" * 8 )
 ```
 
-
-
-
 ```
 l = [a ^ b for a,b in zip(cbc[-16:], full)]
 l = bytes(l)
@@ -96,6 +95,7 @@ cbc2 = bytes.fromhex(str(conn.recvline().strip())[2:-1])
 # print(conn.recvline())
 bytes([a ^ b for a,b in zip(ctr_flag[:16], cbc2)])
 ```
+
 > b'vsctf{me_wen_cbc'
 
 ```
@@ -109,7 +109,8 @@ cbc3 = bytes.fromhex(str(conn.recvline().strip())[2:-1])
 
 bytes([a ^ b for a,b in zip(ctr_flag[16:32], cbc3)])
 ```
-> b'_6c855453171638d'
+
+> b'\_6c855453171638d'
 
 ```
 l2 =  [a ^ b for a,b in zip(cbc2[16:], bytes.fromhex(base + "00" * 7 + "02"))]
@@ -122,8 +123,9 @@ cbc3 = bytes.fromhex(str(conn.recvline().strip())[2:-1])
 
 bytes([a ^ b for a,b in zip(ctr_flag[16:32], cbc3)])
 ```
+
 > b'5}\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e\x0e'
 
-
 Combining these we get:
+
 > vsctf{me_wen_cbc_6c855453171638d5}

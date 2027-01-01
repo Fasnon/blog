@@ -1,50 +1,174 @@
+<script setup>
+import { computed, reactive, ref } from 'vue'
+
+const props = defineProps({ writeups: { type: Array, required: true } })
+const emit = defineEmits(['change'])
+const categories = ['crypto', 'forens', 'pwn', 'misc', 'web', 'rev']
+const baseUrl = import.meta.env.BASE_URL
+const openSection = ref(null)
+const filters = reactive({ chronological: 0, cats: [], team: null, ctf: null })
+const teams = computed(() => [...new Set(props.writeups.map(writeup => writeup.team))].sort())
+const competitions = computed(() => [...new Set(props.writeups.map(writeup => writeup.ctf))].sort())
+
+function teamLabel(team) {
+  return team === 'TOP PROGRAMMER 2005 DATABASE MAESTRO' ? 'TP2DM' : team
+}
+
+function emitChange() {
+  emit('change', { ...filters, cats: [...filters.cats] })
+}
+
+function cycleChronological() {
+  filters.chronological = (filters.chronological + 1) % 3
+  emitChange()
+}
+
+function toggleSection(section) {
+  openSection.value = openSection.value === section ? null : section
+}
+
+function closeCategoryOnBlur(event) {
+  if (!event.currentTarget.contains(event.relatedTarget) && openSection.value === 'categorical') {
+    openSection.value = null
+  }
+}
+
+function toggleCategory(category) {
+  filters.cats = filters.cats.includes(category)
+    ? filters.cats.filter(item => item !== category)
+    : [...filters.cats, category]
+  emitChange()
+}
+
+function clearCategories() {
+  filters.cats = []
+  emitChange()
+}
+
+function changeTeam(event) {
+  filters.team = event.target.value || null
+  emitChange()
+}
+
+function clearTeam() {
+  filters.team = null
+  emitChange()
+}
+
+function changeCompetition(event) {
+  filters.ctf = event.target.value || null
+  emitChange()
+}
+
+function clearCompetition() {
+  filters.ctf = null
+  emitChange()
+}
+</script>
+
 <template>
-  <div class="flex flex-col mx-[-1rem]">
+  <aside class="writeup-filters" aria-label="Filter writeups">
     <button
       type="button"
       class="mt-6 flex w-full items-center justify-between gap-3 rounded-3xl px-4 py-3 text-left transition-[background-color,color,transform] duration-200 ease-out hover:bg-black hover:text-red-900 active:scale-[0.98] active:bg-black active:text-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 motion-reduce:transition-none"
-      :class="{ 'bg-black/10': state !== 0 }"
-      :aria-label="state === 0 ? 'Sort chronologically' : state === 1 ? 'Newest first. Click for oldest first' : 'Oldest first. Click to clear sorting'"
-      @click="cycleState"
+      :class="{ 'bg-black/10': filters.chronological !== 0 }"
+      :aria-label="filters.chronological === 0 ? 'Sort chronologically' : filters.chronological === 1 ? 'Newest first. Click for oldest first' : 'Oldest first. Click to clear sorting'"
+      @click="cycleChronological"
     >
       <span>chronological</span>
       <span
         aria-hidden="true"
         class="inline-flex h-7 w-7 shrink-0 items-center justify-center text-2xl leading-none transition-opacity duration-200 motion-reduce:transition-none"
-        :class="state === 0 ? 'opacity-0' : 'opacity-100'"
+        :class="filters.chronological === 0 ? 'opacity-0' : 'opacity-100'"
       >
-        <span class="relative -top-px">{{ state === 2 ? '↑' : '↓' }}</span>
+        <span class="relative -top-px">{{ filters.chronological === 2 ? '↑' : '↓' }}</span>
       </span>
     </button>
 
-    <div
-      class="overflow-x-auto mt-6 hover:bg-black hover:text-red-900 transition-all duration-[200ms] px-4 py-3 rounded-xl"
+    <section
+      class="filter-section"
+      :class="{ 'is-open': openSection === 'categorical' }"
+      @mouseenter="openSection = 'categorical'"
+      @mouseleave="openSection = null"
+      @focusin="openSection = 'categorical'"
+      @focusout="closeCategoryOnBlur"
     >
-      categorical
-    </div>
+      <div class="filter-heading-row">
+        <button type="button" class="filter-heading" :aria-expanded="openSection === 'categorical'" @click="openSection = 'categorical'">
+          categorical
+        </button>
+        <button v-if="filters.cats.length && openSection === 'categorical'" type="button" class="clear-button" aria-label="Clear category filter" @click="clearCategories">×</button>
+      </div>
+      <div v-if="openSection === 'categorical'" class="category-options">
+        <button
+          v-for="category in categories"
+          :key="category"
+          type="button"
+          class="category-chip"
+          :class="{ 'is-selected': filters.cats.includes(category) }"
+          :aria-pressed="filters.cats.includes(category)"
+          @click="toggleCategory(category)"
+        >
+          <img :src="baseUrl + 'icons/' + category + '.svg'" alt="" />
+          {{ category }}
+        </button>
+      </div>
+    </section>
 
-    <div
-      class="overflow-x-auto mt-6 hover:bg-black hover:text-red-900 transition-all duration-[200ms] px-4 py-3 rounded-xl"
-    >
-      team membership
-    </div>
+    <section class="filter-section" :class="{ 'is-open': openSection === 'authorship' }">
+      <div class="filter-heading-row">
+        <button type="button" class="filter-heading" :aria-expanded="openSection === 'authorship'" @click="toggleSection('authorship')">
+          authorship
+        </button>
+        <button v-if="filters.team && openSection === 'authorship'" type="button" class="clear-button" aria-label="Clear authorship filter" @click="clearTeam">×</button>
+      </div>
+      <div v-if="openSection === 'authorship'" class="select-wrap">
+        <select aria-label="Filter by authorship" :value="filters.team ?? ''" @change="changeTeam">
+          <option value="">all teams</option>
+          <option v-for="team in teams" :key="team" :value="team">{{ teamLabel(team) }}</option>
+        </select>
+        <span aria-hidden="true">⌄</span>
+      </div>
+      <p v-else-if="filters.team" class="filter-summary">- {{ teamLabel(filters.team) }}</p>
+    </section>
 
-    <div
-      class="overflow-x-auto mt-6 hover:bg-black hover:text-red-900 transition-all duration-[200ms] px-4 py-3 rounded-xl"
-    >
-      competition
-    </div>
-  </div>
+    <section class="filter-section" :class="{ 'is-open': openSection === 'competition' }">
+      <div class="filter-heading-row">
+        <button type="button" class="filter-heading" :aria-expanded="openSection === 'competition'" @click="toggleSection('competition')">
+          competition
+        </button>
+        <button v-if="filters.ctf && openSection === 'competition'" type="button" class="clear-button" aria-label="Clear competition filter" @click="clearCompetition">×</button>
+      </div>
+      <div v-if="openSection === 'competition'" class="select-wrap">
+        <select aria-label="Filter by competition" :value="filters.ctf ?? ''" @change="changeCompetition">
+          <option value="">all competitions</option>
+          <option v-for="competition in competitions" :key="competition" :value="competition">{{ competition }}</option>
+        </select>
+        <span aria-hidden="true">⌄</span>
+      </div>
+      <p v-else-if="filters.ctf" class="filter-summary">- {{ filters.ctf }}</p>
+    </section>
+  </aside>
 </template>
 
-<script setup>
-import { ref } from 'vue'
-
-const state = ref(0)
-const emit = defineEmits(['chronological-change'])
-
-function cycleState() {
-  state.value = (state.value + 1) % 3
-  emit('chronological-change', state.value)
-}
-</script>
+<style scoped>
+.writeup-filters { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.filter-heading { color: #1e1e1e; font-weight: 600; text-align: left; }
+.filter-section { min-width: 0; padding: .65rem 1rem; border-radius: 2rem; }
+.filter-section.is-open { padding: 1.1rem 1rem 1.25rem; background: #1e1e1e; }
+.filter-heading-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.filter-heading { flex: 1; min-width: 0; font-size: 1rem; }
+.filter-section.is-open .filter-heading, .filter-section.is-open .clear-button { color: #b84f72; }
+.filter-heading:hover, .filter-heading:focus-visible, .clear-button:hover, .clear-button:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+.clear-button { color: #9f425e; font-size: 2rem; line-height: 1; }
+.category-options { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.category-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.1rem; padding: .3rem .6rem; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font-size: .86rem; font-weight: 600; }
+.category-chip.is-selected { background: #a84668; }
+.category-chip:hover, .category-chip:focus-visible { box-shadow: 0 0 0 2px #f3d4d5; }
+.category-chip img { width: 1.1rem; height: 1.1rem; object-fit: contain; filter: brightness(0); }
+.filter-summary { margin: .4rem 0 0 1rem; overflow-wrap: anywhere; font-size: .9rem; }
+.select-wrap { position: relative; margin-top: .9rem; }
+.select-wrap select { width: 100%; min-width: 0; appearance: none; padding: .5rem 2rem .5rem .9rem; border: 0; border-radius: 999px; background: #dab9ba; color: #1e1e1e; font: inherit; font-size: .88rem; cursor: pointer; }
+.select-wrap span { position: absolute; right: .8rem; top: 50%; transform: translateY(-58%); pointer-events: none; color: #1e1e1e; font-size: 1.4rem; }
+.filter-heading:focus-visible, .clear-button:focus-visible, .category-chip:focus-visible, .select-wrap select:focus-visible { outline: 2px solid #9f425e; outline-offset: 3px; }
+</style>

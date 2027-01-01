@@ -10,7 +10,11 @@
         </tr>
       </thead>
       <tbody class="divide-y-2 divide-gray-500 divide-dashed">
-
+        <tr v-if="writeups.length === 0">
+          <td colspan="4" class="px-6 py-8 text-left" role="status">
+            No writeups match these filters.
+          </td>
+        </tr>
         <tr
           v-for="writeup in writeups"
           :key="`${writeup.ctf}:${writeup.title}`"
