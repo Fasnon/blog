@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { writeups } from '@/data/writeups'
 import MarkdownIt from 'markdown-it'
 import { katex } from '@mdit/plugin-katex'
@@ -10,6 +10,8 @@ import 'highlight.js/styles/a11y-dark.css'
 import 'katex/dist/katex.min.css'
 
 const route = useRoute()
+const router = useRouter()
+const page = ref<HTMLElement | null>(null)
 const md = new MarkdownIt({
   html: true,
   linkify: true,
@@ -37,6 +39,19 @@ md.renderer.rules.code_block = (tokens, index) => renderCode(tokens[index].conte
 const writeup = computed(() =>
   writeups.find(w => slugify(w.title) === route.params.slug)
 )
+const suggestion = computed(() => {
+  const index = writeups.findIndex(w => w === writeup.value)
+  return index < 0 || writeups.length < 2 ? null : writeups[(index + 1) % writeups.length]
+})
+
+watch(() => route.params.slug, () => page.value?.scrollTo({ top: 0 }))
+
+function openRandomWriteup() {
+  const choices = writeups.filter(w => w !== writeup.value)
+  if (!choices.length) return
+  const choice = choices[Math.floor(Math.random() * choices.length)]
+  router.push(`/writeups/${slugify(choice.title)}`)
+}
 
 function displayDate(date: string) {
   const [year, month, day] = date.split('-')
@@ -111,7 +126,7 @@ async function onMarkdownClick(event: MouseEvent) {
 </script>
 
 <template>
-  <main class="h-full overflow-y-auto px-5 py-8 text-left text-gray-900 sm:px-12 sm:py-12 lg:px-24">
+  <main ref="page" class="h-full overflow-y-auto px-5 py-8 text-left text-gray-900 sm:px-12 sm:py-12 lg:px-24">
     <article v-if="writeup" class="w-full">
       <router-link to="/" class="font-mono text-sm underline underline-offset-4 hover:text-red-900">
         ← all writeups
@@ -159,6 +174,17 @@ async function onMarkdownClick(event: MouseEvent) {
           </nav>
         </aside>
       </div>
+
+      <footer class="writeup-footer">
+        <div class="writeup-header-rule" aria-hidden="true"></div>
+        <nav class="writeup-footer-nav" aria-label="Writeup navigation">
+          <router-link to="/">&lt; Back to all Writeups</router-link>
+          <button type="button" @click="openRandomWriteup">Random</button>
+          <router-link v-if="suggestion" class="writeup-footer-suggestion" :to="`/writeups/${slugify(suggestion.title)}`">
+            {{ suggestion.title }} &rarr;
+          </router-link>
+        </nav>
+      </footer>
     </article>
 
     <p v-else>writeup not found</p>
@@ -183,6 +209,31 @@ async function onMarkdownClick(event: MouseEvent) {
   background-size: 12px 2px;
   opacity: .4;
 }
+
+.writeup-footer {
+  margin-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.writeup-footer-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-size: .85rem;
+}
+.writeup-footer-nav :is(a, button) {
+  color: #1e1e1e;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  transition: color 150ms ease;
+}
+.writeup-footer-nav button { justify-self: center; cursor: pointer; }
+.writeup-footer-nav :is(a, button):hover { color: #9f425e; }
+.writeup-footer-nav :is(a, button):focus-visible { outline: 2px solid #9f425e; outline-offset: 4px; }
+.writeup-footer-suggestion { text-align: right; overflow-wrap: anywhere; }
 
 .writeup-layout {
   display: grid;
